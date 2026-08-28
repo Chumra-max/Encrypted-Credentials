@@ -1,12 +1,16 @@
 import time
+import sys
 attempts = 0
-pas = ""
+pas = "1234"
 
 if pas != "":
     password = str(input("Input password: "))
     while attempts < 2 and password != pas :
-        str(input ("Try again: "))
-
+        password = str(input ("Try again: "))
+        attempts += 1
+if pas != password:
+    print("Too many attempts")
+    sys.exit()
 elif pas == "":
     print("Password is not set")
     pas = str(input("Input new password: "))
