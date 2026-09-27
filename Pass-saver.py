@@ -23,7 +23,7 @@ elif pas == "":
         attempts += 1
     print ("Password has been set")
         
-options = ["Retrive Stored Login Credentials","Store login Credentials","Change password","Edit stored login credentials","Delete Credentials"]
+options = ["Retrive Stored Login Credentials","Store login Credentials","Change password","Edit existing login credentials","Delete Credentials"]
 number = 1
 ## Retrive option: this should list stored credentials and print the ones the user wats to access
 print ("Available Options")
@@ -50,13 +50,13 @@ if select == "1":
         sel_cred = str(input (("Please select an available credential for retrieval")))
         print (f"You selected: {creds[int(sel_cred) - 1]}")
 ## Build feature - Store credentials 
-if select == "2":
+elif select == "2":
     print ("Store Login Credentials")
     ##sub options
     name = str(input ("Input name for new Credentials: "))
     creds.append (name)
     print (f"Credential {name} created")
-if select == "3":
+elif select == "3":
     currentpass = str(input("Input current password: "))
     print ("Password Change")
     if currentpass == password:
@@ -68,13 +68,35 @@ if select == "3":
             confirm = str(input(": " ))
             attempts += 1
             if new_pass != confirm :
-                sys.exit ## for now but lter we go back to input new pass 
+                sys.exit ## for now but later we go back to input new pass 
                 ##maybe ill just make a bigger while loop to contin it all
     else:
         attempts = 0
         while attempts != 3 and str(input("Re-enter curent password")):
             attempts += 1
-            
+elif select == "4":
+    print ("Edit Exisiting credentials")
+    for cred in creds:
+        print (f"{number}. {cred}")
+        number += 1
+    sel_ed = str(input ("Choose exsisting credentials to edit"))
+    ed = creds [sel_ed - 1]
+    str(input ("Input new Credential name: "))
+    ## leann how to append stuff to specific positions to complete the skeleton then 
+
+elif select == "5":
+    print ("Delete stored credentials")
+    print ("select credential to delete")
+    number = 1
+    for cred in creds:
+        print (f"{number}. {cred}")
+        number += 1
+    sel_rem = int(input("Select credential to remove: "))
+    rem =creds [sel_rem - 1]
+    print (f"removing {rem}")
+    creds.remove (rem)
+    print (f"Removed {rem}")
+    print (creds)
 
         
         
