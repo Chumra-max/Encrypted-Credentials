@@ -20,7 +20,7 @@ if currentpass == pas:
     attempts = 0
     while new_pass != confirm:
         new_pass = str(input("Input new password: "))
-        confirm = str(input("Confirm new password"))
+        confirm = str(input("Confirm new password: "))
         attempts += 1
         if attempts != 0 and new_pass != confirm :
             print ("Try again, the passwrods do not match")
