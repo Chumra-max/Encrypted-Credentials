@@ -23,7 +23,7 @@ elif pas == "":
         attempts += 1
     print ("Password has been set")
         
-options = ["Retrive Stored Login Credentials","Store login Credentials","Change password","Edit existing login credentials","Delete Credentials"]
+options = ["Store login credentials","Retrive Stored Login Credentials","Change password","Edit existing login credentials","Delete Credentials"]
 number = 1
 ## Retrive option: this should list stored credentials and print the ones the user wats to access
 print ("Available Options")
@@ -33,70 +33,129 @@ for option in options:
 ## option 1
 select = str (input ("Select from list of available options (1-5)"))
 creds = ["Facebook","Instagram","Whatsapp","Google"] ## sub this out with actual options 
-if select == "1":
-    print ("Stored Login Credentials")
-    number = 1
-    for cred in creds:
-        print (f"{number}. {cred}")
-        number += 1
-    attempts = 0
-    sel_cred = ""
-    option = ["1","2","3","4","5"]
-    while attempts == 0 and sel_cred not in option :
-        sel_cred = str(input (("Select credential for retrieval: ")))
-        print (f"You selected: {creds[int(sel_cred) - 1]}")
-        attempts += 1
-    while attempts == 1 and sel_cred not in option :
-        sel_cred = str(input (("Please select an available credential for retrieval")))
-        print (f"You selected: {creds[int(sel_cred) - 1]}")
-## Build feature - Store credentials 
-elif select == "2":
-    print ("Store Login Credentials")
-    ##sub options
-    name = str(input ("Input name for new Credentials: "))
-    creds.append (name)
-    print (f"Credential {name} created")
-elif select == "3":
-    currentpass = str(input("Input current password: "))
-    print ("Password Change")
-    if currentpass == password:
-        new_pass = str(input("Input new password: "))
-        attempts = 0
-        confirm = str(input("Confirm password"))
-        while attempts != 3 and new_pass != confirm :
-            print (str(input("Passwords do not match try again ")))
-            confirm = str(input(": " ))
-            attempts += 1
-            if new_pass != confirm :
-                sys.exit ## for now but later we go back to input new pass 
-                ##maybe ill just make a bigger while loop to contin it all
-    else:
-        attempts = 0
-        while attempts != 3 and str(input("Re-enter curent password")):
-            attempts += 1
-elif select == "4":
-    print ("Edit Exisiting credentials")
-    for cred in creds:
-        print (f"{number}. {cred}")
-        number += 1
-    sel_ed = str(input ("Choose exsisting credentials to edit"))
-    ed = creds [sel_ed - 1]
-    str(input ("Input new Credential name: "))
-    ## leann how to append stuff to specific positions to complete the skeleton then 
+option_pos = select -1
+if 1 <= select <= len(options):
+    print (options[option_pos])
+    if select == 1:
+        creds = []
+        credsbase= {}
+        credentials = {}
 
-elif select == "5":
-    print ("Delete stored credentials")
-    print ("select credential to delete")
-    number = 1
-    for cred in creds:
-        print (f"{number}. {cred}")
-        number += 1
-    sel_rem = int(input("Select credential to remove: "))
-    rem =creds [sel_rem - 1]
-    print (f"removing {rem}")
-    creds.remove (rem)
-    print (f"Removed {rem}")
-    print (creds)
+        print ("Store Login Credentials")
+        ##sub options
+        cred_name = str(input ("Input name for new Credential: "))
+        credsbase[cred_name] = {}
+        credentials[cred_name] = cred_name
+        creds.append(cred_name)
+        email = str(input("Input email associated with the credential: "))
+        credsbase[cred_name]["Email"] = email
+        username = str(input("input the username: "))
+        credsbase[cred_name]["UserName"] = username
+        password = str(input("input the ssociated password: "))
+        credsbase[cred_name]["Password"] = password
+        number = 0
+        attempts = 0
+        sel_cred = ""
+        options = []
+        while int(len(creds)) -number !=0:
+            cal = len(creds) - number
+            number +=1
+            options.append(cal)
+            print (options)
+        number = 1
+        for cred in creds:
+            print (f"{number}. {cred}")
+            time.sleep(1)
+            number += 1
+        attempts = 0
+        sel_cred = int(input (("Select credential for retrieval: ")))
+        while sel_cred not in options and attempts < 3:
+            sel_cred = int(input (("Please Select credential from the list of available options: ")))
+            attempts += 1
+        if attempts == 2:
+            print ("Go back and try again")
+            sys.exit()
+
+## retrive
+    elif select == 2:
+        print ("Stored Login Credentials")
+        attempts = 0
+        sel_cred = ""
+        options = []
+        options.append(len(creds))
+        while int(len(creds)) -number !=0 and int(len(creds)) -number != -1 :
+            cal = len(creds) - number
+            number +=1
+            options.append(cal)
+        number = 1
+        for cred in creds:
+            print (f"{number}. {cred}")
+            time.sleep(1)
+            number += 1
+        attempts = 0
+        sel_cred = int(input (("Select credential for retrieval: ")))
+        if sel_cred in options:
+            first_pass = 1
+        while first_pass != 1 and attempts < 3:
+            sel_cred = int(input (("Please Select credential from the list of available options: ")))
+            attempts += 1
+        if attempts >= 2 and sel_cred not in options:
+            print ("Go back and try again")
+            sys.exit()
+        ## stored creds demo 
+        selected = creds[sel_cred-1]
+        data = credentials[selected]
+        main_data = credsbase[data]
+        print (f"you selected : {selected}")
+        print ("Rretriving credentials")
+        for item , value in main_data.items() :
+            print (item ,": ", value)
+
+    elif select == "3":
+        currentpass = str(input("Input current password: "))
+        print ("Password Change")
+        if currentpass == password:
+            new_pass = str(input("Input new password: "))
+            attempts = 0
+            confirm = str(input("Confirm password"))
+            if new_pass == confirm:
+                new_pass = pas
+                print ("Password has been set")
+            else:   
+                while attempts != 3:
+                    print (str(input("Passwords do not match try again ")))
+                    confirm = str(input(": " ))
+                    attempts += 1
+                    if new_pass != confirm :
+                        sys.exit() ## for now but later we go back to input new pass 
+                        ##maybe ill just make a bigger while loop to contin it all
+        else:
+            attempts = 0
+            while attempts != 3 and str(input("Re-enter curent password")):
+                attempts += 1
+    elif select == "4":
+        print ("Edit Exisiting credentials")
+        for cred in creds:
+            print (f"{number}. {cred}")
+            number += 1
+        sel_ed = str(input ("Choose exsisting credentials to edit"))
+        ed = creds [sel_ed - 1]
+        str(input ("Input new Credential name: "))
+        ## leann how to append stuff to specific positions to complete the skeleton then 
+
+    elif select == "5":
+        print ("Delete stored credentials")
+        print ("select credential to delete")
+        number = 1
+        for cred in creds:
+            print (f"{number}. {cred}")
+            number += 1
+        sel_rem = int(input("Select credential to remove: "))
+        rem =creds [sel_rem - 1]
+        print (f"removing {rem}")
+        creds.remove (rem)
+        print (f"Removed {rem}")
+        print (creds)
 
         
         
