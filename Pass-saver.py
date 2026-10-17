@@ -13,15 +13,17 @@ if pas != "":
         sys.exit() ## had to use this cuz break only works inside a loop 
 elif pas == "":
     print("Password is not set")
-    pas = str(input("Input new password: "))
-    confirm_pas = str(input("Confirm password: "))
+    pas = ""
+    confirm_pas = ":"
     attempts = 0
-    while attempts < 2 and confirm_pas != pas :
-        print ("Passwords don not match, Please try again")
-        time.sleep(2)
+    while confirm_pas != pas :
+        pas = str(input("Input new password: "))
         confirm_pas = str(input("Confirm password: "))
-        attempts += 1
-    print ("Password has been set")
+        if confirm_pas != pas :
+            print ("Passwords don not match, Please try again")
+            time.sleep(2)
+        if pas == confirm_pas:
+            print ("Password has been set")
         
 options = ["Store login credentials","Retrive Stored Login Credentials","Change password","Edit existing login credentials","Delete Credentials"]
 number = 1
@@ -31,7 +33,7 @@ for option in options:
     print(f"{number}. {option}")
     number += 1
 ## option 1
-select = str (input ("Select from list of available options (1-5)"))
+select = int (input ("Select from list of available options (1-5)"))
 creds = ["Facebook","Instagram","Whatsapp","Google"] ## sub this out with actual options 
 option_pos = select -1
 if 1 <= select <= len(options):
@@ -111,29 +113,33 @@ if 1 <= select <= len(options):
         for item , value in main_data.items() :
             print (item ,": ", value)
 
-    elif select == "3":
-        currentpass = str(input("Input current password: "))
-        print ("Password Change")
-        if currentpass == password:
-            new_pass = str(input("Input new password: "))
+    elif select == 3:
+        currentpass = ""
+        attempts = 0
+        while currentpass != pas :
+            currentpass=str(input("Input current password: "))
+            attempts += 1
+            if attempts != 0 and currentpass != pas:
+                print("Please try again")
+            if attempts > 3 :
+                print("Too many attempts")
+                sys.exit()
+
+        if currentpass == pas:
+            print ("Password Change")
+            new_pass = ""
+            confirm = ":"
             attempts = 0
-            confirm = str(input("Confirm password"))
-            if new_pass == confirm:
-                new_pass = pas
-                print ("Password has been set")
-            else:   
-                while attempts != 3:
-                    print (str(input("Passwords do not match try again ")))
-                    confirm = str(input(": " ))
-                    attempts += 1
-                    if new_pass != confirm :
-                        sys.exit() ## for now but later we go back to input new pass 
-                        ##maybe ill just make a bigger while loop to contin it all
-        else:
-            attempts = 0
-            while attempts != 3 and str(input("Re-enter curent password")):
+            while new_pass != confirm:
+                new_pass = str(input("Input new password: "))
+                confirm = str(input("Confirm new password: "))
                 attempts += 1
-    elif select == "4":
+                if attempts != 0 and new_pass != confirm :
+                    print ("Try again, the passwrods do not match")
+                if attempts > 3 :
+                    print ("Too many attempts")
+                    sys.exit() 
+    elif select == 4:
         print ("Edit Exisiting credentials")
         for cred in creds:
             print (f"{number}. {cred}")
@@ -143,7 +149,7 @@ if 1 <= select <= len(options):
         str(input ("Input new Credential name: "))
         ## leann how to append stuff to specific positions to complete the skeleton then 
 
-    elif select == "5":
+    elif select == 5:
         print ("Delete stored credentials")
         print ("select credential to delete")
         number = 1
