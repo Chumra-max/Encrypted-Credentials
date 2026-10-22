@@ -1,5 +1,6 @@
 import time
 import sys
+import json
 attempts = 0
 pas = "1234"
 
@@ -34,7 +35,7 @@ for option in options:
     number += 1
 ## option 1
 select = int (input ("Select from list of available options (1-5)"))
-creds = ["Facebook","Instagram","Whatsapp","Google"] ## sub this out with actual options 
+creds = ["Facebook","Instagram","Whatsapp","Google"] ## Has been subbed out with users options
 option_pos = select -1
 if 1 <= select <= len(options):
     print (options[option_pos])
@@ -58,12 +59,8 @@ if 1 <= select <= len(options):
         number = 0
         attempts = 0
         sel_cred = ""
-        options = []
-        while int(len(creds)) -number !=0:
-            cal = len(creds) - number
-            number +=1
-            options.append(cal)
-            print (options)
+        len_creds = len(creds)
+        option = [len_creds - number for number in range(100) if len_creds-number > 0]
         number = 1
         for cred in creds:
             print (f"{number}. {cred}")
@@ -139,6 +136,10 @@ if 1 <= select <= len(options):
                 if attempts > 3 :
                     print ("Too many attempts")
                     sys.exit() 
+            if new_pass == confirm:
+                pas = new_pass
+            else :
+                sys.exit()
     elif select == 4:
         print ("Edit Exisiting credentials")
         for cred in creds:
@@ -148,7 +149,7 @@ if 1 <= select <= len(options):
         ed = creds [sel_ed - 1]
         str(input ("Input new Credential name: "))
         ## leann how to append stuff to specific positions to complete the skeleton then 
-
+    
     elif select == 5:
         print ("Delete stored credentials")
         print ("select credential to delete")
