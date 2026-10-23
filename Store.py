@@ -88,3 +88,7 @@ if select == "1":
         print (item ,": ", value)
 
 
+
+## delete stuff from dictionary
+
+

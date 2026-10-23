@@ -61,11 +61,11 @@ if 1 <= select <= len(options):
         sel_cred = ""
         len_creds = len(creds)
         option = [len_creds - number for number in range(100) if len_creds-number > 0]
-        number = 1
+        start = 1
         for cred in creds:
-            print (f"{number}. {cred}")
+            print (f"{start}. {cred}")
             time.sleep(1)
-            number += 1
+            start += 1
         attempts = 0
         sel_cred = int(input (("Select credential for retrieval: ")))
         while sel_cred not in options and attempts < 3:
@@ -150,20 +150,24 @@ if 1 <= select <= len(options):
         str(input ("Input new Credential name: "))
         ## leann how to append stuff to specific positions to complete the skeleton then 
     
-    elif select == 5:
+if select == 5:
         print ("Delete stored credentials")
         print ("select credential to delete")
-        number = 1
+        count= 1
         for cred in creds:
-            print (f"{number}. {cred}")
-            number += 1
+            print (f"{count}. {cred}")
+            count += 1
         sel_rem = int(input("Select credential to remove: "))
         rem =creds [sel_rem - 1]
+        ## remove from credentils
+        del credentials[rem]
+        print (credentials)
+        #delete from credsbase
+        del creds_base[rem]
         print (f"removing {rem}")
         creds.remove (rem)
         print (f"Removed {rem}")
-        print (creds)
-
+        print (creds_base)
         
         
     
