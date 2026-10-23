@@ -141,15 +141,24 @@ if 1 <= select <= len(options):
             else :
                 sys.exit()
     elif select == 4:
+        count = 1
         print ("Edit Exisiting credentials")
         for cred in creds:
-            print (f"{number}. {cred}")
-            number += 1
-        sel_ed = str(input ("Choose exsisting credentials to edit"))
-        ed = creds [sel_ed - 1]
-        str(input ("Input new Credential name: "))
-        ## leann how to append stuff to specific positions to complete the skeleton then 
-    
+            print (f"{count}. {cred}")
+            count += 1
+        sel_ed = int(input ("Choose exsisting credentials to edit: "))
+        seld_ed = creds[sel_ed -1]
+        print ("What would you like to edit in the chosen credential" )
+        avail = ["Email", "Username", "Password"]
+        count = 1
+        for aiv in avail:
+            print (f"{count}.{aiv}")
+            count += 1
+        spec_input = int(input(": "))
+        spec_rem = avail[spec_input - 1]
+        change = str(input(f"Input the new {spec_rem}: "))
+        creds_base[seld_ed][spec_rem] = change
+
 if select == 5:
         print ("Delete stored credentials")
         print ("select credential to delete")
