@@ -85,27 +85,22 @@ if 1 <= select <= len(options):
 ## retrive
     elif select == 2:
         print ("Stored Login Credentials")
+        number = 0
         attempts = 0
         sel_cred = ""
-        options = []
-        options.append(len(creds))
-        while int(len(creds)) -number !=0 and int(len(creds)) -number != -1 :
-            cal = len(creds) - number
-            number +=1
-            options.append(cal)
-        number = 1
+        len_creds = len(creds)
+        option = [len_creds - number for number in range(100) if len_creds-number > 0]
+        start = 1
         for cred in creds:
-            print (f"{number}. {cred}")
+            print (f"{start}. {cred}")
             time.sleep(1)
-            number += 1
+            start += 1
         attempts = 0
         sel_cred = int(input (("Select credential for retrieval: ")))
-        if sel_cred in options:
-            first_pass = 1
-        while first_pass != 1 and attempts < 3:
+        while sel_cred not in options and attempts < 3:
             sel_cred = int(input (("Please Select credential from the list of available options: ")))
             attempts += 1
-        if attempts >= 2 and sel_cred not in options:
+        if attempts == 2:
             print ("Go back and try again")
             sys.exit()
         ## stored creds demo 
