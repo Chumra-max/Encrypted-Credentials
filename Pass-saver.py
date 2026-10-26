@@ -74,6 +74,13 @@ if 1 <= select <= len(options):
         if attempts == 2:
             print ("Go back and try again")
             sys.exit()
+        # store in a file 
+        data = {
+            "credentials" : credentials,
+            "creds_base" : creds_base
+        }
+        with open ("data.json", "r") as file:
+            json.dump(data, file)
 
 ## retrive
     elif select == 2:
