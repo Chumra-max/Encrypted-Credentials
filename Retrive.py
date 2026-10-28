@@ -4,7 +4,6 @@ import time
 import sys
 
 creds = ["Facebook","Instagram","Whatsapp","Google"] ## sub this out with actual options 
-
 number = 0
 select = "1"
 if select == "1":

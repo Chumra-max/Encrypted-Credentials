@@ -1,6 +1,7 @@
 import time
 import sys
 import json
+from pathlib import Path
 attempts = 0
 pas = "1234"
 
@@ -39,50 +40,56 @@ creds = ["Facebook","Instagram","Whatsapp","Google"] ## Has been subbed out with
 option_pos = select -1
 if 1 <= select <= len(options):
     print (options[option_pos])
+    creds = []
+    # check if stored data exits to prevent overwriting users data
+    if Path("data.json").exists(): 
+        with open ("data.json", "r") as file:
+            data = json.load(file)
+        creds_base = data["creds_base"]
+        credentials = data["credentials"]
+    else: #new run : Set new varaibles sice there is no stored data to erase or use
+        creds_base= {}
+        credentials = {}
+    #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
     if select == 1:
         creds = []
-        credsbase= {}
-        credentials = {}
+        # check if stored data exits to prevent overwriting users data
+        if Path("data.json").exists(): 
+            with open ("data.json", "r") as file:
+                data = json.load(file)
+            creds_base = data["creds_base"]
+            credentials = data["credentials"]
+            print ("Existing data")
+            time.sleep(4)
+        else: #new run : Set new varaibles sice there is no stored data to erase or use
+            creds_base= {}
+            credentials = {}
+            print ("New run")
+            time.sleep(4) #was inside the if branc of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored omething before and exit accordingly
 
         print ("Store Login Credentials")
         ##sub options
         cred_name = str(input ("Input name for new Credential: "))
-        credsbase[cred_name] = {}
+        creds_base[cred_name] = {}
         credentials[cred_name] = cred_name
         creds.append(cred_name)
         email = str(input("Input email associated with the credential: "))
-        credsbase[cred_name]["Email"] = email
+        creds_base[cred_name]["Email"] = email
         username = str(input("input the username: "))
-        credsbase[cred_name]["UserName"] = username
+        creds_base[cred_name]["UserName"] = username
         password = str(input("input the ssociated password: "))
-        credsbase[cred_name]["Password"] = password
-        number = 0
-        attempts = 0
-        sel_cred = ""
-        len_creds = len(creds)
-        option = [len_creds - number for number in range(100) if len_creds-number > 0]
-        start = 1
-        for cred in creds:
-            print (f"{start}. {cred}")
-            time.sleep(1)
-            start += 1
-        attempts = 0
-        sel_cred = int(input (("Select credential for retrieval: ")))
-        while sel_cred not in options and attempts < 3:
-            sel_cred = int(input (("Please Select credential from the list of available options: ")))
-            attempts += 1
-        if attempts == 2:
-            print ("Go back and try again")
-            sys.exit()
+        creds_base[cred_name]["Password"] = password
+
         # store in a file 
         data = {
             "credentials" : credentials,
             "creds_base" : creds_base
         }
-        with open ("data.json", "r") as file:
-            json.dump(data, file)
+        with open ("data.json", "w") as file:
+            json.dump(data, file , indent = 4)
 
 ## retrive
+#
     elif select == 2:
         print ("Stored Login Credentials")
         number = 0
