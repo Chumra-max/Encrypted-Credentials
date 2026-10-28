@@ -165,8 +165,8 @@ if 1 <= select <= len(options):
         print ("What would you like to edit in the chosen credential" )
         avail = ["Email", "Username", "Password"]
         count = 1
-        for aiv in avail:
-            print (f"{count}.{aiv}")
+        for item in avail:
+            print (f"{count}.{item}")
             count += 1
         spec_input = int(input(": "))
         spec_rem = avail[spec_input - 1]
