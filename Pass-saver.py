@@ -173,24 +173,30 @@ if 1 <= select <= len(options):
         change = str(input(f"Input the new {spec_rem}: "))
         creds_base[seld_ed][spec_rem] = change
 
-if select == 5:
-        print ("Delete stored credentials")
-        print ("select credential to delete")
-        count= 1
-        for cred in creds:
-            print (f"{count}. {cred}")
-            count += 1
-        sel_rem = int(input("Select credential to remove: "))
-        rem =creds [sel_rem - 1]
-        ## remove from credentils
-        del credentials[rem]
-        print (credentials)
-        #delete from credsbase
-        del creds_base[rem]
-        print (f"removing {rem}")
-        creds.remove (rem)
-        print (f"Removed {rem}")
-        print (creds_base)
+    elif select == 5:
+            print ("Delete stored credentials")
+            print ("select credential to delete")
+            count= 1
+            for cred in creds:
+                print (f"{count}. {cred}")
+                count += 1
+            sel_rem = int(input("Select credential to remove: "))
+            rem =creds [sel_rem - 1]
+            ## remove from credentils
+            del credentials[rem]
+            #delete from cred_sbase
+            del creds_base[rem]
+            print (f"removing {rem}")
+            creds.remove (rem)
+            print (f"Removed {rem}")
+            data = {
+                "credentials" : credentials,
+                "creds_base" : creds_base
+            }
+            with open ("data.json", "w") as file:
+                json.dump(data, file , indent = 4)
+
+
         
         
     
