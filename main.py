@@ -1,2 +1,4 @@
 #Running code
-creds_base, credentials, creds
+import functions
+creds_base, credentials, creds = functions.first_check()
+print (creds_base)
