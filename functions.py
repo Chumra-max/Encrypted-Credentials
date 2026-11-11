@@ -53,6 +53,7 @@ if 1 <= select <= len(options):
     else: #new run : Set new varaibles sice there is no stored data to erase or use
         creds_base= {}
         credentials = {}
+        creds = []
     #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
     if select == 1:
         # check if stored data exits to prevent overwriting users data
@@ -93,9 +94,8 @@ if 1 <= select <= len(options):
 ## retrive
 #
     elif select == 2:
-        if credentials == []: # added to detect when nothing has been stored
+        if credentials == {}: # added to detect when nothing has been stored
             print("No credentials have been stored go back and use option 1 to store credentials")
-            sys.exit()
         else :
             print ("Stored Login Credentials")
             number = 0
@@ -163,7 +163,7 @@ if 1 <= select <= len(options):
         sel_ed = int(input ("Choose exsisting credentials to edit: "))
         seld_ed = creds[sel_ed -1]
         print ("What would you like to edit in the chosen credential" )
-        avail = ["Email", "Username", "Password"]
+        avail = ["Email", "UserName", "Password"]
         count = 1
         for item in avail:
             print (f"{count}.{item}")
@@ -172,6 +172,13 @@ if 1 <= select <= len(options):
         spec_rem = avail[spec_input - 1]
         change = str(input(f"Input the new {spec_rem}: "))
         creds_base[seld_ed][spec_rem] = change
+        data = {
+            "credentials" : credentials,
+            "creds_base" : creds_base
+        }
+        with open ("data.json", "w") as file:
+            json.dump(data, file , indent = 4)
+
 
     elif select == 5:
             print ("Delete stored credentials")
