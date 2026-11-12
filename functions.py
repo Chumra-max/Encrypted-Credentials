@@ -71,9 +71,9 @@ def first_check():
     return creds_base, credentials, creds
 
 def hash_pass(password):
-    hash = ph.hash(pas)
-    with open ("pas.json", "w") as pas:
-        json.dump(pas, pas)
+    hash = ph.hash(password)
+    with open ("pas.json", "w") as f:
+        json.dump(hash, f)
 
 # running code
 # password = input("Input password: ")
