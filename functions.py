@@ -1,59 +1,12 @@
-# # def retreive_creds():
-# #     if not credentials: # added to detect when nothing has been stored
-# #         print("No credentials have been stored, You need to store credentials first")
-# #         store_creds()
-# #         store()
-# #     else :
-# #         print ("Stored Login Credentials")
-        
-# #         attempts = 0
-# #         sel_cred = int(input (("Select credential for retrieval: ")))
-# #         while sel_cred not in option and attempts < 3:
-# #             sel_cred = int(input (("Please Select credential from the list of available options: ")))
-# #             attempts += 1
-# #         if attempts == 2:
-# #             print ("Go back and try again")
-# #             sys.exit() 
-        
-# #         print (f"you selected : {selected}")
-# #         print ("Rretriving credentials")
-# #         for item , value in main_data.items() :
-# #             print (item ,": ", value)
-
-# # def printstored(creds):
-# #     number = 0
-# #     attempts = 0
-# #     sel_cred = ""
-# #     option = range(1, len(creds)+1)
-# #     count = 1
-# #     for cred in creds:
-# #         print (f"{count}. {cred}")
-# #         time.sleep(1)
-# #         count += 1
-
-# # def rrete(selected, data, main_data):
-# #     selected = creds[sel_cred-1]
-# #     data = credentials[selected]
-# #     main_data = creds_base[data]
-
-# def stored_names(credentials):
-#     return list(credentials)
-
-# credentials = {
-#     "face " : "face",
-#     "me": "me" 
-# }
-
-# names = stored_names(credentials)
-# print(names)
-
 import time
 import sys
 import json
 from pathlib import Path
 import argon2
+import string
 ph = argon2.PasswordHasher()
 from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHash
+
 
 def first_check():
     # check if stored data exits to prevent overwriting users data
@@ -67,31 +20,23 @@ def first_check():
         creds_base= {}
         credentials = {}
         creds = []
-    #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
-    return creds_base, credentials, creds
+        #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
+    return credentials, creds_base, creds
 
-def hash_pass(password):
-    hash = ph.hash(password)
-    with open ("pas.json", "w") as f:
-        json.dump(hash, f)
+
 
 # running code
 # password = input("Input password: ")
 # hash_pass(password)
 
 
-def verify_pass(password):
-    with open("pas.json", "r") as f:
-        stored = json.load(f)       
-    try:
-        ph.verify(stored,password)
-        return True
-    except VerifyMismatchError:
-        return False
-    except (VerificationError, InvalidHash):
-        return False
 
-
+def printoptions_main():
+    options = ["Store login credentials","Retrive Stored Credentials","Change password","Edit existing credentials","Delete Credentials"]
+    enum = []
+    for index, option in enumerate(options, start= 1):
+        enum.append(f"{index}. {option}")
+    return "\n".join(enum)
 
 # Max_attempts = 3
 
@@ -138,8 +83,8 @@ credentials = {
     "Instagram": "Instagram"
 
 }
-def print_creds ():
-    return [f"{count}.{key}" for count,key in enumerate(credentials, start=1)]
+def print_creds (credentials):
+    return [f"{count}.{key}" for count,key in enumerate(credentials, start=1)], len(credentials)
 # creds = print_creds()
 # print("\n".join(creds))
 
@@ -185,3 +130,45 @@ def delete_cred(sel_rem):
 # print ("select credential to delete")
 # print (f"removing {rem}")
 # print (f"Removed {rem}")
+
+def pass_check(password):
+    error = []
+    if len(password) < 8:
+        error.append("Password must have at least 8 characters")
+    if not any(char.isupper() for char in password):  
+        error.append("Password must contain at least one uppercase")
+    if not any(char.isdigit() for char in password):
+        error.append("Password must contain atleast one digit")
+    if not any(char in string.punctuation for char in password):
+        error.append("Password mut contain at least one special character")
+    return error
+
+def verify_pass(password):
+    with open("pas.json", "r") as f:
+        stored = json.load(f)       
+    try:
+        ph.verify(stored,password)
+        return True
+    except VerifyMismatchError:
+        return False
+    except (VerificationError, InvalidHash):
+        return False
+
+def hash_pass(password):
+    hash = ph.hash(password)
+    with open ("pas.json", "w") as f:
+        json.dump(hash, f)
+
+def pass_exist():
+    if Path("pas.json").exists():
+        return True
+    else:
+        return False
+
+
+def edit_creds(credentials,creds_base,  sel_ed, spec_input, change ):
+    avail = ["Email", "UserName", "Password"]
+    seld_ed = list(credentials)[sel_ed -1]
+    spec_rem = avail[spec_input - 1]
+    creds_base[seld_ed][spec_rem] = change
+    return creds_base

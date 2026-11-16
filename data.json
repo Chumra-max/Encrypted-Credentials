@@ -1,12 +1,18 @@
 {
     "credentials": {
-        "Facebook": "Facebook"
+        "Facebook": "Facebook",
+        "Enjoy": "Enjoy"
     },
     "creds_base": {
         "Facebook": {
             "Email": "Chumara126@gmail.com",
             "UserName": "Martin",
             "Password": "Gh0stu3r"
+        },
+        "Enjoy": {
+            "Email": "chumara126@gmail.com",
+            "UserName": "Martin",
+            "Password": "Gh0stus3r"
         }
     }
 }
