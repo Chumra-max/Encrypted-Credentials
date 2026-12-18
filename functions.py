@@ -23,14 +23,6 @@ def first_check():
         #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
     return credentials, creds_base, creds
 
-
-
-# running code
-# password = input("Input password: ")
-# hash_pass(password)
-
-
-
 def printoptions_main():
     options = ["Store login credentials","Retrive Stored Credentials","Change password","Edit existing credentials","Delete Credentials"]
     enum = []
@@ -38,20 +30,6 @@ def printoptions_main():
         enum.append(f"{index}. {option}")
     return "\n".join(enum)
 
-# Max_attempts = 3
-
-# for attempts in range(1, Max_attempts+1):
-#     password = input ("Insert password: ")
-#     if verify_pass(password):
-#         print (true)
-#         break # will prolly replace ith def main
-#     else :
-#         remaining = Max_attempts - attempts
-#         if remaining > 0:
-#             print (f"Try again, {remaining} attempt(s) left " )
-# else:
-#     print ("false")
-    
 def new_creds(credentials, creds_base, cred_name, email, username, password):
     creds_base[cred_name] = {}
     credentials[cred_name] = cred_name
@@ -60,14 +38,6 @@ def new_creds(credentials, creds_base, cred_name, email, username, password):
     creds_base[cred_name]["Password"] = password
     return credentials, creds_base
 
-# cred_name = input ("Name for new cred: ")
-# email = input ("Email: ")
-# username = input ("Username")
-# password = input ("Password: ")
- 
-# new_creds(credentials, creds_base, cred_name, email, username, password)
-
-
 def store(credentials, creds_base):
     data = {
     "credentials" : credentials,
@@ -75,18 +45,6 @@ def store(credentials, creds_base):
     }
     with open ("data.json", "w") as file:
         json.dump(data, file , indent = 4)
-
-#
-#store(credentials, creds_base)
-credentials = {
-    "Facebook": "Facebook",
-    "Instagram": "Instagram"
-
-}
-def print_creds (credentials):
-    return [f"{count}.{key}" for count,key in enumerate(credentials, start=1)], len(credentials)
-# creds = print_creds()
-# print("\n".join(creds))
 
 def retreive_creds(sel_cred, credentials, creds_base):
     if not credentials:
@@ -97,39 +55,11 @@ def retreive_creds(sel_cred, credentials, creds_base):
         main_data = creds_base[data]
     return selected, data, main_data
 
-# # running code
-# sel_cred = 1
-# creds_base= {
-#         "Facebook": {
-#             "Email": "chuam@gmail.com",
-#             "UserName": "Specter",
-#             "Password": "Gh0stus3er"
-#         },
-#         "Instagram": {
-#             "Email": "chma@gmail.com",
-#             "UserName": "Martin",
-#             "Password": "Aem6583"
-#         }
-# }
-# selected, data, main_data = retreive_creds(sel_cred, credentials, creds_base)
-
-# print (f"you selected : {selected}")
-# print ("Rretriving credentials")
-# for item , value in main_data.items() :
-#     print (item ,": ", value)
-
-def delete_cred(sel_rem):
+def delete_cred(sel_rem, creds_base, credentials):
     rem = list(credentials)[sel_rem - 1]
     del credentials[rem]
     del creds_base[rem]
     return rem,creds_base,credentials
-
-# sel_rem = int(input("Select credential to remove: "))
-# rem,creds_base,credentials = delete_cred(sel_rem)
-# print ("Delete stored credentials")
-# print ("select credential to delete")
-# print (f"removing {rem}")
-# print (f"Removed {rem}")
 
 def pass_check(password):
     error = []

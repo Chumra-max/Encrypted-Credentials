@@ -1,17 +1,13 @@
-creds = ["x", "y", "z"]
-len_creds = len(creds)
-#option = []
-#while int(len(creds)) -number !=0:
-#    cal = len(creds) - number
-#    number +=1
-#    options.append(cal)
-#    print (options)
+import json
 
-option = [len_creds - number for number in range(100) if len_creds-number > 0]
-#print (option)
 
-words = ['tree', 'sky', 'mountain', 'river', 'cloud', 'sun']
+def verify_pass():
+    try:
+        with open("pas.json", "r") as f:
+            stored = json.load(f)
+    except json.JSONDecodeError:
+        return False
+    except FileNotFoundError:
+        return False
 
-def is_long_word(word):
-    wd = len(word) > 4
-    return wd
+print (verify_pass())
