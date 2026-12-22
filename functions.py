@@ -10,7 +10,7 @@ from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHas
 
 def first_check():
     # check if stored data exits to prevent overwriting users data
-    if Path("data.json").exists(): 
+    if Path("data.json").exists():
         with open ("data.json", "r") as file:
             data = json.load(file)
         creds_base = data["creds_base"]
@@ -65,7 +65,7 @@ def pass_check(password):
     error = []
     if len(password) < 8:
         error.append("Password must have at least 8 characters")
-    if not any(char.isupper() for char in password):  
+    if not any(char.isupper() for char in password):
         error.append("Password must contain at least one uppercase")
     if not any(char.isdigit() for char in password):
         error.append("Password must contain atleast one digit")
@@ -75,13 +75,17 @@ def pass_check(password):
 
 def verify_pass(password):
     with open("pas.json", "r") as f:
-        stored = json.load(f)       
+        stored = json.load(f)
     try:
         ph.verify(stored,password)
         return True
     except VerifyMismatchError:
         return False
     except (VerificationError, InvalidHash):
+        return False
+    except json.JSONDecodeError:
+        return False
+    except FileNotFoundError:
         return False
 
 def hash_pass(password):
@@ -90,11 +94,7 @@ def hash_pass(password):
         json.dump(hash, f)
 
 def pass_exist():
-    if Path("pas.json").exists():
-        return True
-    else:
-        return False
-
+    return Path("pas.json").exists()
 
 def edit_creds(credentials,creds_base,  sel_ed, spec_input, change ):
     avail = ["Email", "UserName", "Password"]
@@ -102,3 +102,5 @@ def edit_creds(credentials,creds_base,  sel_ed, spec_input, change ):
     spec_rem = avail[spec_input - 1]
     creds_base[seld_ed][spec_rem] = change
     return creds_base
+
+def check_CredNames():
