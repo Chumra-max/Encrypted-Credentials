@@ -4,59 +4,48 @@ import json
 from pathlib import Path
 import argon2
 import string
+import database
 ph = argon2.PasswordHasher()
 from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHash
 
 
 def first_check():
-    # check if stored data exits to prevent overwriting users data
-    if Path("data.json").exists():
-        with open ("data.json", "r") as file:
-            data = json.load(file)
-        creds_base = data["creds_base"]
-        credentials = data["credentials"]
-        creds = list(credentials.keys())
-    else: #new run : Set new varaibles sice there is no stored data to erase or use
-        creds_base= {}
-        credentials = {}
-        creds = []
-        #was inside the if branch of option 1 (select = 1). Made it run universally so that retrieve could check if the user has stored something before and exit accordingly if needed
-    return credentials, creds_base, creds
+    database.db_setup()  # creates the table only if it's missing
+    return database.credentials_r()
 
-def printoptions_main():
-    options = ["Store login credentials","Retrive Stored Credentials","Change password","Edit existing credentials","Delete Credentials"]
+def printoptions_main(options):
     enum = []
     for index, option in enumerate(options, start= 1):
         enum.append(f"{index}. {option}")
     return "\n".join(enum)
 
-def new_creds(credentials, creds_base, cred_name, email, username, password):
-    creds_base[cred_name] = {}
-    credentials[cred_name] = cred_name
-    creds_base[cred_name]["Email"] = email
-    creds_base[cred_name]["UserName"] = username
-    creds_base[cred_name]["Password"] = password
-    return credentials, creds_base
-
-def store(credentials, creds_base):
-    data = {
-    "credentials" : credentials,
-    "creds_base" : creds_base
-    }
-    with open ("data.json", "w") as file:
-        json.dump(data, file , indent = 4)
+# def new_creds(credentials, creds_base, cred_name, email, username, password):
+#     creds_base[cred_name] = {}
+#     credentials[cred_name] = cred_name
+#     creds_base[cred_name]["Email"] = email
+#     creds_base[cred_name]["UserName"] = username
+#     creds_base[cred_name]["Password"] = password
+#     return credentials, creds_base
+#
+# def store(credentials, cred_name, email, username, password):
+#     data = {
+#     "credentials" : credentials,
+#     "creds_base" : creds_base
+#     }
+#     with open ("data.json", "w") as file:
+#         json.dump(data, file , indent = 4)
 
 def retreive_creds(sel_cred, credentials, creds_base):
     if not credentials:
         return False
     else :
-        selected = list(credentials)[sel_cred-1]
+        selected = credentials[sel_cred-1]
         data = credentials[selected]
         main_data = creds_base[data]
     return selected, data, main_data
 
 def delete_cred(sel_rem, creds_base, credentials):
-    rem = list(credentials)[sel_rem - 1]
+    rem = credentials[sel_rem - 1]
     del credentials[rem]
     del creds_base[rem]
     return rem,creds_base,credentials
@@ -96,11 +85,11 @@ def hash_pass(password):
 def pass_exist():
     return Path("pas.json").exists()
 
-def edit_creds(credentials,creds_base,  sel_ed, spec_input, change ):
+def edit_creds(credentials, creds_base, sel_ed, spec_input, change ):
     avail = ["Email", "UserName", "Password"]
-    seld_ed = list(credentials)[sel_ed -1]
+    seld_ed = credentials[sel_ed -1]
     spec_rem = avail[spec_input - 1]
     creds_base[seld_ed][spec_rem] = change
     return creds_base
 
-def check_CredNames():
+#def check_CredNames():

@@ -1,6 +1,5 @@
 # Encrypted-Credentials
-Stores user credentials and encrypts them
-Uses argon2id to hash the master password which is then used to derive the encryption key
+Work in progress: credentials are currently stored in plain text. Don't use real passwords. The master password is hashed with Argon2. Encryption is planned.
 
 Supports Adding , Editing , Retrieval and deletion of stored credentials
 Uses a modular system for easy feature addition and maintainance
