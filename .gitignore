@@ -22,3 +22,11 @@ venv/
 
 # Json
 *.json
+
+# Test files
+test.py
+Refractoring.py
+Store.py
+Retrive.py
+set new pass.py
+Store and retrive test.py
