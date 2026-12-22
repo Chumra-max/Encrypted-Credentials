@@ -1,27 +1,15 @@
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
-venv/
-.venv/
 
 # SQLite databases
 *.db
 *.sqlite
 *.sqlite3
 
-# Environment variables and secrets
-.env
-.env.*
-
-# Logs
-*.log
-
-# IDE
-.vscode/
-.idea/
-
-# Json
-*.json
+# JSON data
+data.json
+pas.json
 
 # Test files
 test.py
@@ -30,3 +18,4 @@ Store.py
 Retrive.py
 set new pass.py
 Store and retrive test.py
+old.db
