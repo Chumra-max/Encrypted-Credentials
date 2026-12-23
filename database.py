@@ -6,6 +6,15 @@ import os
 import psycopg
 from cryptography.fernet import Fernet, InvalidToken
 from psycopg.rows import dict_row
+from dotenv import load_dotenv
+
+load_dotenv()  # Reads variables from .env into os.environ
+
+# Safer lookup: returns None instead of crashing if missing, or raises a clearer error
+db_password = os.getenv("DB_PASSWORD")
+if not db_password:
+    raise ValueError("DB_PASSWORD is missing. Set it in your environment or .env file.")
+
 
 con = psycopg.connect(
     host=os.getenv("DB_HOST", "localhost"),
@@ -62,6 +71,33 @@ def unlock(master):
         return False
     cipher = candidate
     return True
+
+
+def vault_exists():
+    return con.execute("SELECT 1 FROM meta WHERE id = 1").fetchone() is not None
+
+
+def change_master(new):
+    """Re-encrypts everything under the new password, all or nothing."""
+    global cipher
+    salt = os.urandom(16)
+    new_cipher = _make_cipher(new, salt)
+    with con.transaction():
+        rows = con.execute("SELECT id, cred_name, data FROM creds_base").fetchall()
+        for row in rows:
+            con.execute(
+                "UPDATE creds_base SET cred_name = %s, data = %s WHERE id = %s",
+                (
+                    new_cipher.encrypt(cipher.decrypt(row["cred_name"])),
+                    new_cipher.encrypt(cipher.decrypt(row["data"])),
+                    row["id"],
+                ),
+            )
+        con.execute(
+            "UPDATE meta SET salt = %s, verifier = %s WHERE id = 1",
+            (salt, new_cipher.encrypt(b"ok")),
+        )
+    cipher = new_cipher
 
 
 def _seal(value):
