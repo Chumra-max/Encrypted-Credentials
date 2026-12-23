@@ -1,90 +1,121 @@
-import sqlite3
-from pathlib import Path
-Email = "a"
-cred_name = "b"
-UserName = "c"
-Password = "d"
+import base64
+import hashlib
+import json
+import os
 
-script_path = Path(__file__).resolve().parent
-db_path = script_path / "credentials.db"
-con = sqlite3.connect(db_path)
-con.row_factory = sqlite3.Row
-cur = con.cursor()
-# Credential table is created and kept for listing available creds ithout pulling the whole db
+import psycopg
+from cryptography.fernet import Fernet, InvalidToken
+from psycopg.rows import dict_row
+
+con = psycopg.connect(
+    host=os.getenv("DB_HOST", "localhost"),
+    dbname="vault",
+    user="vault",
+    password=os.environ["DB_PASSWORD"],
+    row_factory=dict_row,
+    autocommit=True,
+)
+cipher = None  # set by unlock()
+
+
 def db_setup():
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS credentials(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            cred_name TEXT NOT NULL
-    )
-    """)
-    cur.execute("""
+    con.execute("""
         CREATE TABLE IF NOT EXISTS creds_base(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            cred_name TEXT NOT NULL,
-            Email TEXT,
-            UserName TEXT,
-            Password TEXT NOT NULL
-    )
+            id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            cred_name BYTEA NOT NULL,
+            data BYTEA NOT NULL
+        )
     """)
-    con.commit()
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS meta(
+            id INTEGER PRIMARY KEY,
+            salt BYTEA NOT NULL,
+            verifier BYTEA NOT NULL
+        )
+    """)
 
-def store_creds(cred_name, Email, UserName, Password ):
-    cur.execute(
-        """
-        INSERT INTO credentials (cred_name)
-        VALUES (?)
-        """,
-        (cred_name,),
+
+def _make_cipher(master, salt):
+    key = hashlib.scrypt(
+        master.encode(), salt=salt, n=2**17, r=8, p=1, maxmem=2**28, dklen=32
+    )
+    return Fernet(base64.urlsafe_b64encode(key))
+
+
+def unlock(master):
+    """First run sets the master password. Returns False if it is wrong."""
+    global cipher
+    row = con.execute("SELECT salt, verifier FROM meta WHERE id = 1").fetchone()
+    if row is None:
+        salt = os.urandom(16)
+        cipher = _make_cipher(master, salt)
+        con.execute(
+            "INSERT INTO meta (id, salt, verifier) VALUES (1, %s, %s)",
+            (salt, cipher.encrypt(b"ok")),
+        )
+        return True
+
+    candidate = _make_cipher(master, row["salt"])
+    try:
+        candidate.decrypt(row["verifier"])
+    except InvalidToken:
+        return False
+    cipher = candidate
+    return True
+
+
+def _seal(value):
+    return cipher.encrypt(json.dumps(value).encode())
+
+
+def _unseal(token):
+    return json.loads(cipher.decrypt(token))
+
+
+def store_creds(cred_name, Email, UserName, Password):
+    data = {"Email": Email, "UserName": UserName, "Password": Password}
+    con.execute(
+        "INSERT INTO creds_base (cred_name, data) VALUES (%s, %s)",
+        (_seal(cred_name), _seal(data)),
     )
 
-    cur.execute(
-        """
-        INSERT INTO creds_base (cred_name, Email, UserName, Password)
-        VALUES (?, ?, ?, ?)
-        """,
-        (cred_name, Email, UserName, Password),
-    )
-    con.commit()
 
 def edit_cred(id, column, change):
-    cur.execute(
-    f"UPDATE creds_base SET {column} = ? WHERE id = ?",
-    (change, id),
-    )
-    con.commit()
+    if column not in ("cred_name", "Email", "UserName", "Password"):
+        raise ValueError(f"Unknown field: {column}")
 
-## Retreive sections
+    if column == "cred_name":
+        con.execute(
+            "UPDATE creds_base SET cred_name = %s WHERE id = %s",
+            (_seal(change), id),
+        )
+        return
 
-def credentials_r(): #credentials is used to list the available stored creds for easy listing
-    cur.execute("SELECT id, cred_name FROM creds_base")
-    return cur.fetchall()
-    # cur.execute("""
-    #     SELECT cred_name FROM credentials
-    # """)
-    # result = cur.fetchall()
-    # data = [dict(row) for row in result]
-    # credentials = [row["cred_name"] for row in data]
-    # return credentials
+    row = con.execute("SELECT data FROM creds_base WHERE id = %s", (id,)).fetchone()
+    if row is None:
+        return
+    data = _unseal(row["data"])
+    data[column] = change
+    con.execute("UPDATE creds_base SET data = %s WHERE id = %s", (_seal(data), id))
 
-# pulling the stuff from credsbase
-#inp = input(":")
+
+def credentials_r():
+    """Lists ids and names without decrypting the passwords."""
+    rows = con.execute("SELECT id, cred_name FROM creds_base ORDER BY id").fetchall()
+    return [{"id": r["id"], "cred_name": _unseal(r["cred_name"])} for r in rows]
+
+
 def retreive_creds(inp):
-    cur.execute("""
-        SELECT * FROM creds_base
-        WHERE id = ?
-    """,(inp,))
-    ret= cur.fetchall()
-    data = [dict(row) for row in ret]
-    creds_base = data[0]
-    return(creds_base)
-#print(retreive_creds(inp))
+    """Returns one credential as a dict, or None if the id doesn't exist."""
+    row = con.execute("SELECT * FROM creds_base WHERE id = %s", (inp,)).fetchone()
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "cred_name": _unseal(row["cred_name"]),
+        **_unseal(row["data"]),
+    }
 
-# Deletion
+
 def delete_cred(id):
-    cur.execute(
-        "DELETE FROM creds_base where id = ?",
-        (id,)
-    )
-
-    con.commit()
+    con.execute("DELETE FROM creds_base WHERE id = %s", (id,))
