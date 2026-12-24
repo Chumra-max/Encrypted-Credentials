@@ -1,0 +1,4 @@
+psycopg[binary]
+cryptography
+python-dotenv
+argon2-cffi
