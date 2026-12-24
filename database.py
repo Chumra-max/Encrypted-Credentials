@@ -15,16 +15,15 @@ db_password = os.getenv("DB_PASSWORD")
 if not db_password:
     raise ValueError("DB_PASSWORD is missing. Set it in your environment or .env file.")
 
-
 con = psycopg.connect(
     host=os.getenv("DB_HOST", "localhost"),
     dbname="vault",
     user="vault",
-    password=os.environ["DB_PASSWORD"],
-    row_factory=dict_row,
+    password=db_password,
+    row_factory=dict_row, # formtted query results as dictionaries cuz of old storage system
     autocommit=True,
 )
-cipher = None  # set by unlock()
+cipher = None  # palceholder (sets db as locked); to avoid crash when unlock() is run
 
 
 def db_setup():
@@ -41,14 +40,15 @@ def db_setup():
             salt BYTEA NOT NULL,
             verifier BYTEA NOT NULL
         )
-    """)
+    """) # created cred_base for storing encrypted data and meta fo storing salt and verification test
 
 
 def _make_cipher(master, salt):
     key = hashlib.scrypt(
         master.encode(), salt=salt, n=2**17, r=8, p=1, maxmem=2**28, dklen=32
     )
-    return Fernet(base64.urlsafe_b64encode(key))
+    return Fernet(base64.urlsafe_b64encode(key)) # helper function; Uses hashlib to generate 32 byte data from master passwor
+    # This is then used by fernet as encryption key after 64 bit encryption
 
 
 def unlock(master):
@@ -63,7 +63,6 @@ def unlock(master):
             (salt, cipher.encrypt(b"ok")),
         )
         return True
-
     candidate = _make_cipher(master, row["salt"])
     try:
         candidate.decrypt(row["verifier"])
@@ -71,6 +70,9 @@ def unlock(master):
         return False
     cipher = candidate
     return True
+    # Creates new encryption key if its the first tun
+    #Unlocks the vault after verifying password and returns true to the user facing script
+
 
 
 def vault_exists():
@@ -109,7 +111,7 @@ def _unseal(token):
 
 
 def store_creds(cred_name, Email, UserName, Password):
-    data = {"Email": Email, "UserName": UserName, "Password": Password}
+    data = {"Email": Email, "UserName": UserName, "Password": Password} # stores cred_data under one python dict
     con.execute(
         "INSERT INTO creds_base (cred_name, data) VALUES (%s, %s)",
         (_seal(cred_name), _seal(data)),
@@ -130,7 +132,7 @@ def edit_cred(id, column, change):
     row = con.execute("SELECT data FROM creds_base WHERE id = %s", (id,)).fetchone()
     if row is None:
         return
-    data = _unseal(row["data"])
+    data = _unseal(row["data"]) # Data is stored in one dictionry so they have to be unseald seperately and sealed, since it cant be replaced once
     data[column] = change
     con.execute("UPDATE creds_base SET data = %s WHERE id = %s", (_seal(data), id))
 

@@ -23,11 +23,11 @@ def new_master():
             continue
         return password
 
-if not database.vault_exists():
-    print("Set a password")
-    database.unlock(new_master())
+# if not database.vault_exists():
+#     print("Set a password")
+#     database.unlock(new_master())
 
-for attempts in range(3):
+for attempts in range(3): #After 3 failed password attempts the program exits
     password = getpass.getpass("Input password: ")
     if database.unlock(password):
         print("Access granted!")
@@ -40,7 +40,7 @@ else:
 options = ["Store login credentials","Retrive Stored Login Credentials","Change master Password","Edit existing login credentials","Delete Credentials","Exit"]
 
 while True:
-    rows = database.credentials_r() # refreshed every round
+    rows = database.credentials_r() # refreshed every time it loops; so any changes in the db is reflected
     ids = [row["id"] for row in rows]
     credentials = [row["cred_name"] for row in rows]
     print(functions.printoptions_main(options))
@@ -90,7 +90,7 @@ while True:
                     continue
                 if item == "cred_name":
                     item = "Credential_Name"
-                print (item ,": ", value)
+                print (f"{item}: {value}")
         elif select == 3:
             print("changing password..")
             while True:
