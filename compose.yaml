@@ -16,6 +16,7 @@ services:
 
   app:
     build: .
+    image: 5pect3r/encrypted-vault:1.0
     depends_on:
       db:
         condition: service_healthy
