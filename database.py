@@ -5,8 +5,8 @@ import os
 
 import psycopg
 from cryptography.fernet import Fernet, InvalidToken
-from psycopg.rows import dict_row
 from dotenv import load_dotenv
+from psycopg.rows import dict_row
 
 load_dotenv()  # Reads variables from .env into os.environ
 

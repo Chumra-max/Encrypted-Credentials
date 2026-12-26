@@ -1,12 +1,15 @@
-import time
-import sys
 import json
-from pathlib import Path
-import argon2
 import string
+import sys
+import time
+from pathlib import Path
+
+import argon2
+from argon2.exceptions import InvalidHash, VerificationError, VerifyMismatchError
+
 import database
+
 ph = argon2.PasswordHasher()
-from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHash
 
 
 def first_check():

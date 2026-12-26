@@ -1,12 +1,14 @@
 #Running code
-import functions
-import database
-import sys
 import getpass
+import sys
+
+import database
+import functions
+
 
 database.db_setup()
 
-def validate(password, confirm):
+def _validate(password, confirm):
     return password == confirm
 
 def new_master():
@@ -18,7 +20,7 @@ def new_master():
         if error:
             print("\n".join(error))
             continue
-        if not validate(password, confirm):
+        if not _validate(password, confirm):
             print("Passwords do not match")
             continue
         return password

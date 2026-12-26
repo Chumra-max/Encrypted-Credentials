@@ -1,0 +1,29 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# JSON data
+data.json
+pas.json
+
+# Test files
+test.py
+Refractoring.py
+Store.py
+Retrive.py
+set new pass.py
+new pass test.py
+Store and retrive test.py
+old.db
+bk.db
+Pass-saver.py
+bk.py
+#secretes
+.env
+.venv/
+.git/

@@ -25,3 +25,5 @@ Pass-saver.py
 bk.py
 #secretes
 .env
+.venv/
+.git/
